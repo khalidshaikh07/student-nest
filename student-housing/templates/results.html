@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results – StudentNest</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="results">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">Student<span class="dot">Nest</span></a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/search?category=housing">Housing</a>
+      <a href="/search?category=tiffin">Tiffin</a>
+      <a href="/add-listing" class="btn-nav">+ Add Listing</a>
+    </div>
+  </nav>
+
+  <!-- Results header -->
+  <div class="results-header" style="padding-top:2rem">
+    <a href="/" style="color:var(--muted);font-size:.85rem;text-decoration:none;">← Back to Search</a>
+    <h2 style="margin-top:.5rem;font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700">
+      Search Results
+    </h2>
+    <p class="results-count">
+      Found <strong>{{ results|length }}</strong> listing{{ 's' if results|length != 1 else '' }}
+      {% if query.get('city') %} in <strong>{{ query.get('city') }}</strong>{% endif %}
+      {% if query.get('area') %} · {{ query.get('area') }}{% endif %}
+      {% if query.get('category') %} · {{ query.get('category')|capitalize }}{% endif %}
+    </p>
+  </div>
+
+  <!-- Re-search bar -->
+  <div style="max-width:1200px;margin:1.5rem auto;padding:0 2rem">
+    <form action="/search" method="get" style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <input type="hidden" name="category" value="{{ query.get('category','') }}">
+      <input style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.55rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none"
+             type="text" name="city" placeholder="City" value="{{ query.get('city','') }}">
+      <input style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.55rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none"
+             type="text" name="area" placeholder="Area" value="{{ query.get('area','') }}">
+      <input style="flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.55rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none"
+             type="number" name="max_price" placeholder="Max ₹/mo" value="{{ query.get('max_price','') }}">
+      <select name="sort_by" style="background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:.55rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none">
+        <option value="rating" {{ 'selected' if query.get('sort_by','rating')=='rating' else '' }}>Top Rated</option>
+        <option value="price"  {{ 'selected' if query.get('sort_by')=='price' else '' }}>Cheapest First</option>
+      </select>
+      <button type="submit" style="background:var(--accent);color:#fff;border:none;border-radius:9px;padding:.55rem 1.4rem;font-family:'Syne',sans-serif;font-weight:700;cursor:pointer">
+        🔍 Search
+      </button>
+    </form>
+  </div>
+
+  <!-- Cards -->
+  <div class="section" style="padding-top:0">
+    {% if results %}
+      <div class="cards-grid">
+        {% for item in results %}
+        <div class="listing-card" style="animation-delay:{{ loop.index0 * 60 }}ms">
+          <span class="card-badge {{ 'badge-housing' if item.category == 'housing' else 'badge-tiffin' }}">
+            {{ '🏠 Housing' if item.category == 'housing' else '🍱 Tiffin' }}
+          </span>
+          <div class="card-name">{{ item.name }}</div>
+          <div class="card-location">📍 {{ item.area }}, {{ item.city }}</div>
+
+          <div class="card-meta">
+            {% if item.room_type and item.room_type != 'n/a' %}
+              <span class="meta-tag">{{ item.room_type }}</span>
+            {% endif %}
+            {% if item.food_type and item.food_type != 'n/a' %}
+              <span class="meta-tag">{{ item.food_type }}</span>
+            {% endif %}
+            {% if item.university %}
+              <span class="meta-tag">{{ item.university }}</span>
+            {% endif %}
+          </div>
+
+          {% if item.description %}
+            <p style="font-size:.83rem;color:var(--muted);margin-bottom:.75rem">{{ item.description }}</p>
+          {% endif %}
+
+          <div class="card-contact">
+            📞 {{ item.contact }}
+            {% if item.maps_link %}
+              <a class="btn-maps" href="{{ item.maps_link }}" target="_blank">📍 View Map</a>
+            {% endif %}
+          </div>
+
+          <div class="card-footer">
+            <div class="card-price">₹{{ "{:,.0f}".format(item.price) }}<span>/mo</span></div>
+            <div class="card-rating">
+              <span class="star">
+                {% set full = item.rating | round | int %}
+                {{ '★' * full }}{{ '☆' * (5 - full) }}
+              </span>
+              {{ "%.1f"|format(item.rating) }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <div class="empty-state">
+        <div class="big-icon">🔍</div>
+        <h3>No listings found</h3>
+        <p>Try adjusting your filters or <a href="/" style="color:var(--accent)">search again</a>.</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Recommendations (Top Rated) -->
+  {% if results|length > 0 %}
+  <div class="rec-section">
+    <p class="rec-title">💡 You might also like</p>
+    <div style="color:var(--muted);font-size:.85rem">
+      <a href="/search?category={{ 'tiffin' if query.get('category')=='housing' else 'housing' }}&city={{ query.get('city','') }}" style="color:var(--accent)">
+        → Explore {{ 'Tiffin Services' if query.get('category')=='housing' else 'Housing' }} in {{ query.get('city', 'your area') }}
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <footer>© 2025 StudentNest · Built for students, by students 🎓</footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

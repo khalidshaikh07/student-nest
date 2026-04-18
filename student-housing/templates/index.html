@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudentNest – Housing & Tiffin Finder</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="index">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">Student<span class="dot">Nest</span></a>
+    <div class="nav-links">
+      <a href="/" class="active">Home</a>
+      <a href="/search?category=housing">Housing</a>
+      <a href="/search?category=tiffin">Tiffin</a>
+      <a href="/add-listing" class="btn-nav">+ Add Listing</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-kicker">🎓 Made for Students</div>
+    <h1>Find your perfect<br><em>home & meals</em> near campus</h1>
+    <p>Discover verified PGs, hostels, rooms & tiffin services tailored for students across India.</p>
+
+    <!-- Search Card -->
+    <div class="search-card">
+      <!-- Category tabs -->
+      <div class="search-tabs">
+        <button class="tab-btn active" data-cat="housing">🏠 Housing</button>
+        <button class="tab-btn" data-cat="tiffin">🍱 Tiffin</button>
+      </div>
+
+      <form id="search-form" action="/search" method="get">
+        <input type="hidden" id="hidden-category" name="category" value="housing">
+
+        <div class="search-grid">
+          <div class="field-group">
+            <label>City</label>
+            <input type="text" name="city" placeholder="e.g. Pune, Mumbai">
+          </div>
+          <div class="field-group">
+            <label>Area</label>
+            <input type="text" name="area" placeholder="e.g. Kothrud, Andheri">
+          </div>
+          <div class="field-group">
+            <label>University / College</label>
+            <input type="text" name="university" placeholder="e.g. SPPU, MIT">
+          </div>
+          <div class="field-group">
+            <label>Max Budget (₹/mo)</label>
+            <input type="number" name="max_price" placeholder="e.g. 8000">
+          </div>
+        </div>
+
+        <!-- Housing-only fields -->
+        <div id="row-room" class="search-grid" style="margin-top:.5rem">
+          <div class="field-group">
+            <label>Room Type</label>
+            <select name="room_type">
+              <option value="">Any</option>
+              <option value="single">Single</option>
+              <option value="shared">Shared</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Sort By</label>
+            <select name="sort_by">
+              <option value="rating">Top Rated</option>
+              <option value="price">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tiffin-only fields -->
+        <div id="row-food" class="search-grid" style="margin-top:.5rem;display:none">
+          <div class="field-group">
+            <label>Food Type</label>
+            <select name="food_type">
+              <option value="">Any</option>
+              <option value="veg">Veg</option>
+              <option value="non-veg">Non-Veg</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Sort By</label>
+            <select name="sort_by">
+              <option value="rating">Top Rated</option>
+              <option value="price">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-search" type="submit">🔍 Search Listings</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Listings</div></div>
+    <div class="stat"><div class="stat-num">30+</div><div class="stat-label">Cities</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Universities</div></div>
+    <div class="stat"><div class="stat-num">10k+</div><div class="stat-label">Students Helped</div></div>
+  </div>
+
+  <!-- Featured Listings -->
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title">✨ Featured Listings</h2>
+      <div class="sort-controls">
+        <button class="sort-btn active" data-sort="rating">⭐ Top Rated</button>
+        <button class="sort-btn" data-sort="price">💰 Cheapest</button>
+      </div>
+    </div>
+
+    <div id="loader"><div class="spinner"></div></div>
+    <p id="results-dynamic-header" style="color:var(--muted);font-size:.88rem;margin-bottom:1rem"></p>
+    <div id="featured-grid" class="cards-grid"></div>
+  </div>
+
+  <!-- Add listing CTA -->
+  <div style="text-align:center;padding:2rem 2rem 4rem">
+    <p style="color:var(--muted);margin-bottom:1rem">Are you a PG owner or tiffin provider?</p>
+    <a href="/add-listing" style="display:inline-flex;align-items:center;gap:.5rem;background:var(--accent);color:#fff;text-decoration:none;padding:.75rem 1.8rem;border-radius:10px;font-family:'Syne',sans-serif;font-weight:700;transition:background .2s" onmouseover="this.style.background='var(--accent2)'" onmouseout="this.style.background='var(--accent)'">
+      + List Your Property / Tiffin — It's Free
+    </a>
+  </div>
+
+  <footer>© 2025 StudentNest · Built for students, by students 🎓</footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
